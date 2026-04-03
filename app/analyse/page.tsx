@@ -9,8 +9,10 @@ import { RecentAnalyses } from "../components/RecentAnalyses";
 import { NetworkBackground } from "../components/NetworkBackground";
 import { ProcessingOverlay } from "../components/ProcessingOverlay";
 import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 
 export default function AnalysePage() {
+  const router = useRouter();
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [isProcessing, setIsProcessing] = useState(false);
@@ -25,6 +27,7 @@ export default function AnalysePage() {
     // Simulate processing time
     setTimeout(() => {
       setIsProcessing(false);
+      router.push("/results");
     }, 6000); // 6 seconds for animation cycle
   };
 

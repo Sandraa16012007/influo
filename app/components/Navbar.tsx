@@ -9,9 +9,9 @@ import { motion } from "framer-motion";
 export const Navbar = ({ onOpenAuth }: { onOpenAuth?: (mode?: "login" | "signup") => void }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const isAnalysePage = pathname === "/analyse";
+  const isAppPage = pathname === "/analyse" || pathname === "/results";
 
-  const navItems = isAnalysePage 
+  const navItems = isAppPage 
     ? ["Home", "Analyse", "Features", "Contact"]
     : ["Home", "Features", "Contact"];
 
@@ -47,7 +47,7 @@ export const Navbar = ({ onOpenAuth }: { onOpenAuth?: (mode?: "login" | "signup"
       </div>
       
       <div className="flex items-center gap-6">
-        {isAnalysePage ? (
+        {isAppPage ? (
           <motion.button 
             whileHover={{ scale: 1.05, boxShadow: "0 0 20px rgba(255, 50, 50, 0.4)" }}
             whileTap={{ scale: 0.95 }}

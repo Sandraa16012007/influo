@@ -44,7 +44,7 @@ export const ProcessingOverlay = ({ onClose }: ProcessingOverlayProps) => {
               y1={`${Math.random() * 100}%`}
               x2={`${Math.random() * 100}%`}
               y2={`${Math.random() * 100}%`}
-              stroke="var(--accent-cyan)"
+              stroke="var(--accent-yellow)"
               strokeWidth="0.5"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: [0, 0.5, 0] }}
@@ -66,8 +66,8 @@ export const ProcessingOverlay = ({ onClose }: ProcessingOverlayProps) => {
             transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
             className="w-24 h-24 mx-auto mb-6 relative flex items-center justify-center"
           >
-             <div className="absolute inset-0 rounded-full border-4 border-accent-cyan/10 border-t-accent-cyan glow-cyan animate-pulse-slow" />
-             <Zap className="w-10 h-10 text-accent-cyan glow-cyan" />
+             <div className="absolute inset-0 rounded-full border-4 border-accent-yellow/10 border-t-accent-yellow glow-yellow animate-pulse-slow" />
+             <Zap className="w-10 h-10 text-accent-yellow glow-yellow" />
           </motion.div>
           <h2 className="text-2xl font-black uppercase tracking-tighter text-white mb-2">
             Synthesizing Intelligence
