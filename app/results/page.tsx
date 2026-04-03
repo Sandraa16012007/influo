@@ -169,7 +169,10 @@ const InfluencerCard = ({ inf, idx }: { inf: typeof INFLUENCERS[0], idx: number 
          <MiniBar label="Conversion" value={inf.conversion} themeClasses={theme} />
       </div>
 
-      <button className={`w-full py-4 rounded-xl font-black uppercase tracking-widest text-xs border ${theme.border} ${theme.hoverBg} ${theme.text} transition-all duration-300 group-hover:${theme.glow} relative overflow-hidden z-10 backdrop-blur-sm bg-black/20`}>
+      <button 
+         onClick={() => window.location.href = `/influencer/${inf.id}`}
+         className={`w-full py-4 rounded-xl font-black uppercase tracking-widest text-xs border ${theme.border} ${theme.hoverBg} ${theme.text} transition-all duration-300 group-hover:${theme.glow} relative overflow-hidden z-10 backdrop-blur-sm bg-black/20`}
+      >
          View Insights
       </button>
 

@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 export const Navbar = ({ onOpenAuth }: { onOpenAuth?: (mode?: "login" | "signup") => void }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const isAppPage = pathname === "/analyse" || pathname === "/results";
+  const isAppPage = pathname === "/analyse" || pathname === "/results" || pathname.startsWith("/influencer/");
 
   const navItems = isAppPage 
     ? ["Home", "Analyse", "Features", "Contact"]
