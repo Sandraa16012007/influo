@@ -23,8 +23,8 @@ export default function Home() {
       <Navbar onOpenAuth={openAuth} />
       <div className="px-2 pt-15 md:px-6 lg:px-12 space-y-12">
         <HeroSection onOpenAuth={openAuth} />
-        <NeuralPipeline />
         <IntelligenceSuite />
+        <NeuralPipeline />
         <ContactSection />
         <Footer />
       </div>

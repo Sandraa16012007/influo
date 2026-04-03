@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from "framer-motion";
 import { ArrowRight, Star, Zap, Users, ShoppingBag, Target, Rocket, Heart, Sparkles, Globe } from "lucide-react";
 
@@ -93,6 +94,7 @@ const NodeNode = ({ position, colorClass = "accent-cyan", delay = 0 }: NodeNodeP
 
 export const HeroSection = ({ onOpenAuth }: { onOpenAuth: (mode?: "login" | "signup") => void }) => {
   const containerRef = useRef(null);
+  const router = useRouter();
 
   const tags = [
     { text: "fitness", color: "accent-cyan", pos: "top-[15%] left-[15%]", depth: 0.8 },
@@ -185,7 +187,7 @@ export const HeroSection = ({ onOpenAuth }: { onOpenAuth: (mode?: "login" | "sig
           <motion.button 
             whileHover={{ scale: 1.1, boxShadow: "0 0 30px rgba(0,245,255,0.6)" }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => onOpenAuth("signup")}
+            onClick={() => router.push("/analyse")}
             className="px-10 py-5 bg-accent-cyan text-black font-black rounded-2xl hover:bg-cyan-400 transition-all glow-cyan flex items-center gap-3 group shadow-[0_0_30px_rgba(0,245,255,0.3)]"
           >
             Find Influencers <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform" />

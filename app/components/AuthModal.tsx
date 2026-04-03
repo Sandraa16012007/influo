@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Mail, Lock, User, ArrowRight, Zap, Eye, EyeOff, Globe } from "lucide-react";
 
@@ -11,6 +12,7 @@ interface AuthModalProps {
 }
 
 export const AuthModal = ({ isOpen, onClose, initialMode = "login" }: AuthModalProps) => {
+  const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -126,6 +128,7 @@ export const AuthModal = ({ isOpen, onClose, initialMode = "login" }: AuthModalP
                 <motion.button 
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
+                  onClick={() => router.push("/analyse")}
                   className={`w-full py-3.5 font-black rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-[10px] shadow-xl ${mode === "login" ? "bg-accent-cyan text-black glow-cyan hover:bg-cyan-400" : "bg-accent-pink text-black glow-pink hover:bg-pink-400"}`}
                 >
                   {mode === "login" ? "Log In" : "Create Account"} <ArrowRight className="w-3.5 h-3.5" />
@@ -134,6 +137,7 @@ export const AuthModal = ({ isOpen, onClose, initialMode = "login" }: AuthModalP
                 <motion.button 
                   whileHover={{ scale: 1.02, backgroundColor: "rgba(255,255,255,0.08)" }}
                   whileTap={{ scale: 0.98 }}
+                  onClick={() => router.push("/analyse")}
                   className="w-full py-3.5 glass border border-white/10 rounded-xl transition-all flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest group"
                 >
                   <Globe className="w-3.5 h-3.5 text-white/40 group-hover:text-accent-cyan" />
