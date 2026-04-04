@@ -14,13 +14,16 @@ import {
   Activity, 
   ChevronRight, 
   Zap,
-  ArrowRightLeft
+  ArrowRightLeft,
+  ArrowUpRight
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 // Simulated Data
 const CREATOR = {
   name: "Alex Fitness",
+  url: "https://instagram.com",
   avatar: "https://i.pravatar.cc/150?u=a042581f4e29026024d",
   niche: "Fitness & Wellness",
   followers: "1.2M Subscribers",
@@ -90,9 +93,14 @@ export default function InfluencerDashboard() {
                   <img src={CREATOR.avatar} alt={CREATOR.name} className="w-24 h-24 rounded-full object-cover border-4 border-background relative z-10" />
                 </div>
                 <div>
-                  <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white mb-2">
-                    {CREATOR.name}
-                  </h1>
+                  <div className="flex items-center gap-4 mb-2">
+                    <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
+                      {CREATOR.name}
+                    </h1>
+                    <Link href={CREATOR.url} target="_blank" className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors text-white/50 hover:text-white group/link relative z-20 tooltip-trigger">
+                       <ArrowUpRight className="w-5 h-5 group-hover/link:animate-pulse" />
+                    </Link>
+                  </div>
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="px-3 py-1 rounded-full bg-accent-cyan/10 border border-accent-cyan/30 text-[10px] font-black uppercase tracking-widest text-accent-cyan glow-cyan">
                       {CREATOR.niche}
