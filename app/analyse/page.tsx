@@ -22,7 +22,12 @@ export default function AnalysePage() {
     setIsAuthOpen(true);
   };
 
-  const handleStartAnalysis = () => {
+  const handleStartAnalysis = (data: { brand: string; product: string; category: string; description: string }) => {
+    sessionStorage.setItem("selectedBrand", data.brand || "Nike");
+    sessionStorage.setItem("selectedProduct", data.product || "Protein Powder");
+    sessionStorage.setItem("selectedCategory", data.category || "Fitness");
+    sessionStorage.setItem("selectedDescription", data.description || "");
+
     setIsProcessing(true);
     // Simulate processing time
     setTimeout(() => {

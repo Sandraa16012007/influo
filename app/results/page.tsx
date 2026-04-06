@@ -1,25 +1,42 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { NetworkBackground } from "../components/NetworkBackground";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Zap, Target as TargetIcon, TrendingUp, Lightbulb } from "lucide-react";
+import { ArrowUpRight, Zap, Target as TargetIcon, TrendingUp, Lightbulb, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-const INFLUENCERS = [
+// Base types
+type ThemeVariant = "cyan" | "purple" | "pink";
+
+interface InfluencerType {
+  id: number;
+  name: string;
+  avatar: string;
+  followers: string;
+  niche: string;
+  score: number;
+  reach: number;
+  engagement: number;
+  conversion: number;
+  url: string;
+  theme: ThemeVariant;
+}
+
+const INFLUENCERS: InfluencerType[] = [
   {
     id: 1,
     name: "Alex Fitness",
     avatar: "https://i.pravatar.cc/150?u=a042581f4e29026024d",
     followers: "1.2M",
     niche: "Fitness",
-    score: 98,
-    reach: 90,
-    engagement: 95,
-    conversion: 99,
+    score: 65,
+    reach: 70,
+    engagement: 35,
+    conversion: 55,
     url: "https://instagram.com",
     theme: "cyan"
   },
@@ -29,10 +46,10 @@ const INFLUENCERS = [
     avatar: "https://i.pravatar.cc/150?u=a04258a2462d826712d",
     followers: "850K",
     niche: "Workout",
-    score: 94,
-    reach: 85,
-    engagement: 98,
-    conversion: 92,
+    score: 60,
+    reach: 65,
+    engagement: 30,
+    conversion: 50,
     url: "https://youtube.com",
     theme: "purple"
   },
@@ -42,10 +59,10 @@ const INFLUENCERS = [
     avatar: "https://i.pravatar.cc/150?u=a048581f4e29026701d",
     followers: "2.1M",
     niche: "Bodybuilding",
-    score: 89,
-    reach: 95,
-    engagement: 82,
-    conversion: 86,
+    score: 55,
+    reach: 75,
+    engagement: 25,
+    conversion: 40,
     url: "https://instagram.com",
     theme: "pink"
   },
@@ -55,12 +72,12 @@ const INFLUENCERS = [
     avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704f",
     followers: "500K",
     niche: "Flexibility",
-    score: 87,
-    reach: 70,
-    engagement: 99,
-    conversion: 85,
+    score: 58,
+    reach: 60,
+    engagement: 40,
+    conversion: 45,
     url: "https://youtube.com",
-    theme: "cyan" // fallback to cyan since yellow is available but standardizing helps
+    theme: "cyan"
   },
   {
     id: 5,
@@ -68,10 +85,10 @@ const INFLUENCERS = [
     avatar: "https://i.pravatar.cc/150?u=a04258114e29026702d",
     followers: "300K",
     niche: "Calisthenics",
-    score: 85,
-    reach: 60,
-    engagement: 95,
-    conversion: 88,
+    score: 52,
+    reach: 55,
+    engagement: 28,
+    conversion: 48,
     url: "https://instagram.com",
     theme: "purple"
   }
@@ -121,7 +138,7 @@ const MiniBar = ({ label, value, themeClasses }: { label: string, value: number,
   </div>
 );
 
-const InfluencerCard = ({ inf, idx }: { inf: typeof INFLUENCERS[0], idx: number }) => {
+const InfluencerCard = ({ inf, idx }: { inf: InfluencerType, idx: number }) => {
   const theme = getThemeClasses(inf.theme);
   
   return (
@@ -141,9 +158,9 @@ const InfluencerCard = ({ inf, idx }: { inf: typeof INFLUENCERS[0], idx: number 
            <div className={`w-14 h-14 rounded-full p-0.5 bg-gradient-to-br ${theme.from} to-transparent`}>
               <img src={inf.avatar} alt={inf.name} className="w-full h-full rounded-full object-cover border-2 border-background" />
            </div>
-           <div>
-              <h3 className="text-lg font-black text-white">{inf.name}</h3>
-              <p className="text-xs text-white/50 font-bold">{inf.followers} Followers</p>
+           <div className="flex-1 min-w-0">
+              <h3 className="text-base sm:text-lg font-black text-white leading-tight break-words line-clamp-2">{inf.name}</h3>
+              <p className="text-[10px] text-white/60 font-bold mt-1">{inf.followers} Followers</p>
            </div>
         </div>
         <Link href={inf.url} target="_blank" className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors text-white/50 hover:text-white group/link">
@@ -180,13 +197,160 @@ const InfluencerCard = ({ inf, idx }: { inf: typeof INFLUENCERS[0], idx: number 
   );
 };
 
+// --- DATA CALCULATION UTILITIES ---
+
+function formatFollowers(num: number): string {
+  if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  return num.toString();
+}
+
+function calculateScore({ followers, engagementRate, reachRate, conversionRate }: { followers: number, engagementRate: number, reachRate: number, conversionRate: number }) {
+  const normalizeFollowers = (f: number) => Math.min((f / 1000000) * 100, 100);
+  const score = Math.round(
+    (0.25 * normalizeFollowers(followers)) +
+    (0.30 * engagementRate) +
+    (0.25 * reachRate) +
+    (0.20 * conversionRate)
+  );
+  return Math.max(0, Math.min(100, score)); // Clamp final score 0-100
+}
+
+function processApiInfluencer(attrs: any, id: number): InfluencerType {
+  const followers = attrs.followers || 1;
+  
+  // 1. Engagement Rate calculation (Scaled 10x for UI impact)
+  let engagementRate = (attrs.er || attrs["@engagement"] || 0) * 10;
+  if (attrs.likes !== undefined) {
+    const rawEngagement = attrs.likes + (attrs.comments || 0) + (attrs.shares || 0);
+    engagementRate = ((rawEngagement / followers) * 100) * 10;
+  }
+  
+  // 2. Reach Rate calculation
+  let reachRate = attrs["@audienceMatch"] || 50; // fallback
+  if (attrs.reach) {
+    reachRate = (attrs.reach / followers) * 100;
+  }
+  
+  // 3. Conversion Rate calculation
+  let conversionRate = attrs["@purchase"] ? attrs["@purchase"] * 100 : 30; // fallback
+  const conversions = attrs.conversions || attrs.clicks;
+  if (conversions && attrs.reach) {
+    conversionRate = (conversions / attrs.reach) * 100;
+  }
+
+  // Use clamping logic to 0-100 scale for UI bars
+  const clamp = (val: number) => Math.round(Math.max(0, Math.min(100, val)));
+  
+  const finalEr = clamp(engagementRate);
+  const finalRr = clamp(reachRate);
+  const finalCr = clamp(conversionRate);
+  
+  const score = calculateScore({
+    followers,
+    engagementRate: finalEr,
+    reachRate: finalRr,
+    conversionRate: finalCr
+  });
+
+  // Randomize theme
+  const themes: ThemeVariant[] = ["cyan", "purple", "pink"];
+  const randomTheme = themes[Math.floor(Math.random() * themes.length)];
+
+  // Default avatar if no 'http' pic exists
+  const isHttpPic = attrs.pic && typeof attrs.pic === 'string' && attrs.pic.startsWith('http');
+
+  return {
+    id,
+    name: attrs.name || "Unknown Creator",
+    avatar: isHttpPic ? attrs.pic : `https://i.pravatar.cc/150?u=${encodeURIComponent(attrs.name || id)}`,
+    followers: formatFollowers(followers),
+    niche: attrs.niche || "Creator",
+    score: score,
+    reach: finalRr,
+    engagement: finalEr,
+    conversion: finalCr,
+    url: "https://instagram.com",
+    theme: randomTheme
+  };
+}
+
 export default function ResultsPage() {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
+  const [influencers, setInfluencers] = useState<InfluencerType[]>([]);
+  const [loading, setLoading] = useState(true);
+  const hasFetched = useRef(false);
+
+  const [queryDetails, setQueryDetails] = useState({ brand: "Nike", product: "Protein Powder", category: "Fitness" });
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!mounted || hasFetched.current) return;
+    hasFetched.current = true;
+
+    async function loadData() {
+      try {
+        setLoading(true);
+        // We get brand from localStorage/sessionStorage assuming Analyse Page saved it
+        // Or if it's missing, default to "Nike"
+        const storedBrand = typeof window !== 'undefined' ? sessionStorage.getItem("selectedBrand") || "Nike" : "Nike";
+        const storedProduct = typeof window !== 'undefined' ? sessionStorage.getItem("selectedProduct") || "Protein Powder" : "Protein Powder";
+        const storedCategory = typeof window !== 'undefined' ? sessionStorage.getItem("selectedCategory") || "Fitness" : "Fitness";
+        
+        setQueryDetails({ brand: storedBrand, product: storedProduct, category: storedCategory });
+        
+        // Match the API exactly. The user API is a GET endpoint taking brand in search params: /api/influencers?brand=...
+        const res = await fetch(`/api/influencers?brand=${encodeURIComponent(storedBrand)}`);
+        
+        if (!res.ok) throw new Error("API FAILED");
+        
+        const data = await res.json();
+        
+        let apiInfluencers: InfluencerType[] = [];
+        
+        // Traverse tigergraph response structure
+        if (!data.error && data.results && data.results.length > 0) {
+           const topCreatorsArr = data.results[0].TopCreators || [];
+           apiInfluencers = topCreatorsArr.map((item: any, i: number) => {
+              // Extract attributes
+              const attrs = item.attributes || {};
+              // Ensure uniqueness from fallbacks by starting ids at 100+
+              return processApiInfluencer(attrs, 100 + i);
+           });
+        }
+        
+        // Take up to 5 influencers from API.
+        const finalizedList: InfluencerType[] = apiInfluencers.slice(0, 5);
+        
+        // If API returns LESS than 5, fill remaining slots using existing hardcoded
+        if (finalizedList.length < 5) {
+           const needed = 5 - finalizedList.length;
+           const usedIds = new Set(finalizedList.map(inf => inf.id));
+           for (const fallback of INFLUENCERS) {
+              if (finalizedList.length >= 5) break;
+              if (!usedIds.has(fallback.id)) {
+                 finalizedList.push(fallback);
+                 usedIds.add(fallback.id);
+              }
+           }
+        }
+        
+        setInfluencers(finalizedList);
+      } catch (err) {
+        console.error("Failed to load backend influencers:", err);
+        // Fallback to all hardcoded influencers if API fails as per instructions
+        setInfluencers(INFLUENCERS);
+      } finally {
+        setLoading(false);
+      }
+    }
+    
+    loadData();
+  }, [mounted]);
 
   if (!mounted) return null;
 
@@ -205,11 +369,11 @@ export default function ResultsPage() {
             className="glass rounded-full px-5 py-2 md:px-8 md:py-3 flex flex-wrap items-center justify-center gap-3 md:gap-4 glow-cyan border border-accent-cyan/10 shadow-[0_0_40px_rgba(0,245,255,0.1)]"
           >
             <div className="flex items-center gap-2 md:gap-3">
-              <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase">Nike</span>
+              <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase">{queryDetails.brand}</span>
               <div className="w-1 h-1 rounded-full bg-white/40" />
-              <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase">Protein Powder</span>
+              <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase">{queryDetails.product}</span>
               <div className="w-1 h-1 rounded-full bg-white/40" />
-              <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase">Fitness</span>
+              <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase">{queryDetails.category}</span>
             </div>
             <div className="hidden md:block w-px h-4 bg-white/20 mx-2" />
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent-cyan/10 border border-accent-cyan/20">
@@ -242,10 +406,18 @@ export default function ResultsPage() {
               <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-background to-transparent z-20 pointer-events-none hidden md:block" />
               <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background to-transparent z-20 pointer-events-none hidden md:block" />
               
-              <div className="flex gap-6 overflow-x-auto pb-12 pt-4 snap-x snap-mandatory hide-scrollbar">
-                {INFLUENCERS.map((inf, idx) => (
-                    <InfluencerCard key={inf.id} inf={inf} idx={idx} />
-                ))}
+              <div className="flex gap-6 overflow-x-auto pb-12 pt-4 snap-x snap-mandatory hide-scrollbar min-h-[400px]">
+                {loading ? (
+                    <div className="w-full h-full flex items-center justify-center min-h-[300px]">
+                        <Loader2 className="w-8 h-8 text-accent-cyan animate-spin" />
+                    </div>
+                ) : influencers.length === 0 ? (
+                    <div className="w-full text-center text-white/50 py-20 font-medium">No influencers found.</div>
+                ) : (
+                    influencers.map((inf, idx) => (
+                        <InfluencerCard key={inf.id} inf={inf} idx={idx} />
+                    ))
+                )}
               </div>
             </div>
           </div>
@@ -295,3 +467,4 @@ export default function ResultsPage() {
     </main>
   );
 }
+

@@ -73,7 +73,7 @@ export default function CategoryDropdown({ category , setCategory }: { category:
 }
 
 interface AnalyzerCardProps {
-  onAnalyze: () => void;
+  onAnalyze: (data: { brand: string; product: string; category: string; description: string }) => void;
 }
 
 export const AnalyzerCard = ({ onAnalyze }: AnalyzerCardProps) => {
@@ -202,7 +202,7 @@ export const AnalyzerCard = ({ onAnalyze }: AnalyzerCardProps) => {
         <motion.button
           whileHover={{ scale: 1.02, boxShadow: "0 0 40px rgba(0, 245, 255, 0.4)" }}
           whileTap={{ scale: 0.98 }}
-          onClick={onAnalyze}
+          onClick={() => onAnalyze({ brand, product, category, description })}
           className="w-full py-5 bg-gradient-to-r from-accent-cyan via-accent-purple to-accent-pink rounded-2xl text-black font-black uppercase tracking-[0.2em] text-sm overflow-hidden relative group/btn"
         >
           <span className="relative z-10">Analyze Influence</span>
